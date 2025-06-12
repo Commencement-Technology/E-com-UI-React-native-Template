@@ -1,36 +1,45 @@
+// lib/cartitem.tsx
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import React from "react";
 import { View, Text, Image, TouchableOpacity } from "react-native";
 import { ScrollView } from "react-native-virtualized-view";
+import { useCart, CartItem as CartItemType } from '../../context/CartContext';
 
-interface ProductlistProps {
-  title: string;
-  description: string;
-
-  price: number;
-  image: any; // You can be more specific with the type of the image if needed
-}
-const CartItem: React.FC<ProductlistProps> = ({
+const CartItem: React.FC<CartItemType> = ({
+  id,
   title,
   description,
-
   price,
+  originalPrice,
+  discount,
   image,
+  selectedVariant,
+  quantity,
 }) => {
-  const [quantity, setQuantity] = useState(1);
+  const { updateQuantity, removeFromCart } = useCart();
 
-  const increment = () => setQuantity((prev) => prev + 1);
-  const decrement = () => setQuantity((prev) => Math.max(1, prev - 1));
+  const increment = () => updateQuantity(id, quantity + 1);
+  const decrement = () => {
+    if (quantity > 1) {
+      updateQuantity(id, quantity - 1);
+    } else {
+      removeFromCart(id);
+    }
+  };
+
+  const handleDelete = () => {
+    removeFromCart(id);
+  };
 
   return (
     <ScrollView
-      className="flex flex-1 bg-white "
+      className="flex flex-1 bg-white"
       showsVerticalScrollIndicator={false}
     >
       <View className="relative flex-row items-center justify-between mb-4 bg-white rounded-lg shadow p-4">
         {/* Delete Icon */}
         <TouchableOpacity
-          // Pass a function to handle the delete action
+          onPress={handleDelete}
           className="absolute top-2 right-5"
         >
           <Ionicons name="trash" size={18} color="red" />
@@ -57,11 +66,23 @@ const CartItem: React.FC<ProductlistProps> = ({
             numberOfLines={1}
             ellipsizeMode="tail"
           >
-            {description.length > 20
+            {description && description.length > 20
               ? `${description.slice(0, 20)}...`
-              : description}
+              : description || selectedVariant}
           </Text>
-          <Text className="font-bold text-lg mt-2">${price.toFixed(2)}</Text>
+          <View className="flex-row items-center mt-1">
+            <Text className="font-bold text-lg">${price.toFixed(2)}</Text>
+            {originalPrice && originalPrice > price && (
+              <Text className="text-sm text-gray-400 line-through ml-2">
+                ${originalPrice.toFixed(2)}
+              </Text>
+            )}
+          </View>
+          {quantity > 1 && (
+            <Text className="text-sm text-blue-600 mt-1">
+              Total: ${(price * quantity).toFixed(2)}
+            </Text>
+          )}
         </View>
 
         {/* Quantity Control */}

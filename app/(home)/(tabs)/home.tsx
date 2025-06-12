@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   FlatList,
   Image,
@@ -12,9 +12,26 @@ import { Ionicons } from "@expo/vector-icons";
 import Productlist from "@/app/lib/productlist";
 import { Link, useRouter } from "expo-router";
 import items from "@/app/lib/data";
+import { useCart } from "@/context/CartContext";
+
 const home = () => {
   const [active, setactive] = useState("All");
   const router = useRouter();
+  const { state } = useCart();
+
+  // Generate unique categories from items data
+  const categories = useMemo(() => {
+    const uniqueCategories = [...new Set(items.map(item => item.category))];
+    return ["All", ...uniqueCategories];
+  }, []);
+
+  // Filter items based on active category
+  const filteredItems = useMemo(() => {
+    if (active === "All") {
+      return items;
+    }
+    return items.filter(item => item.category === active);
+  }, [active]);
 
   return (
     <ScrollView
@@ -34,9 +51,11 @@ const home = () => {
               </View>
 
               {/* Badge */}
-              <Text className="absolute -top-2 -right-1 text-center text-xs w-4 h-4 rounded-full bg-purple-500 text-white">
-                3
-              </Text>
+              {state.totalItems > 0 && (
+                <Text className="absolute -top-2 -right-1 text-center text-xs w-4 h-4 rounded-full bg-purple-500 text-white">
+                  {state.totalItems}
+                </Text>
+              )}
             </View>
           </TouchableOpacity>
         </View>
@@ -149,7 +168,7 @@ const home = () => {
           </View>
           <View className="my-3">
             <FlatList
-              data={["All", "Smartphones", "Headphones", "Laptop", "Speakers"]}
+              data={categories}
               horizontal
               showsHorizontalScrollIndicator={false}
               keyExtractor={(item) => item}
@@ -177,7 +196,7 @@ const home = () => {
         </View>
         <View className="p-3 pt-1">
           <FlatList
-            data={items}
+            data={filteredItems}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <Link href={`/${item.id}`}>

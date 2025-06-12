@@ -1,26 +1,30 @@
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import StartedScreen from "./(started)/started";
+import { CartProvider } from "@/context/CartContext";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
   });
+    const pathname = usePathname(); // 👈 Get the current path
 
   useEffect(() => {
     if (fontsLoaded) {
       SplashScreen.hideAsync();
     }
   }, [fontsLoaded]);
-
+   useEffect(() => {
+    console.log("Navigated to:", pathname); // 👈 Log the current route
+  }, [pathname]);
   if (!fontsLoaded) {
     return null;
   }
 
   return (
+     <CartProvider>
     <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(home)" />
@@ -28,7 +32,8 @@ export default function RootLayout() {
       <Stack.Screen name="cartScreen" />
       <Stack.Screen name="product" />
       <Stack.Screen name="product/[id]" />
-      <Stack.Screen name="started" />
+      
     </Stack>
+    </CartProvider>
   );
 }

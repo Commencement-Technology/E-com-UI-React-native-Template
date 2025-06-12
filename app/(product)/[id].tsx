@@ -1,26 +1,55 @@
 import React, { useState } from "react";
-import { View, Text, Image, TouchableOpacity, FlatList } from "react-native";
+import { View, Text, Image, TouchableOpacity, FlatList, Alert } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import items from "../lib/data";
 import { useNavigation } from "@react-navigation/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useCart } from "../../context/CartContext"; // Import the cart context
+
 const profile = () => {
-  const [active, setactive] = useState("All");
+  const [active, setActive] = useState("All");
   const navigation = useNavigation();
   const router = useRouter();
   const [isLiked, setIsLiked] = useState(false);
   const { id } = useLocalSearchParams();
   const product = items.find((item) => item.id.toString() === id);
   const [isFavorite, setIsFavorite] = useState(false);
+  
+  // Use cart context
+  const { addToCart, isInCart, getCartItemQuantity } = useCart();
 
   const toggleFavorite = () => {
     setIsFavorite((prev) => !prev);
   };
 
   const handleLikeToggle = () => {
-    setIsLiked(!isLiked); // Toggle the like state
+    setIsLiked(!isLiked);
   };
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    
+    // Add to cart with selected variant
+    addToCart(product, active);
+    
+    // Show success message
+    Alert.alert(
+      "Added to Cart",
+      `${product.title} (${active}) has been added to your cart!`,
+      [
+        {
+          text: "Continue Shopping",
+          style: "cancel",
+        },
+        {
+          text: "View Cart",
+          onPress: () => router.push("/cart"),
+        },
+      ]
+    );
+  };
+
   if (!product) {
     return (
       <View>
@@ -28,10 +57,14 @@ const profile = () => {
       </View>
     );
   }
+
+  const isProductInCart = isInCart(product.id);
+  const cartQuantity = getCartItemQuantity(product.id);
+
   return (
-    <View className="flex flex-1 bg-white rounded-lg shadow-lg p-4 ">
+    <View className="flex flex-1 bg-white rounded-lg shadow-lg p-4">
       {/* Product Image */}
-      <View className="relative pt-6  h-[40%] mb-5">
+      <View className="relative pt-6 h-[40%] mb-5">
         <Image
           source={product.image}
           className="w-full h-[120%] rounded-lg"
@@ -57,11 +90,18 @@ const profile = () => {
         <TouchableOpacity className="absolute top-2 right-2 bg-text-gray-100 p-2 rounded-full shadow">
           <Ionicons name="share-outline" size={20} color="black" />
         </TouchableOpacity>
+
+        {/* Cart indicator badge */}
+        {isProductInCart && (
+          <View className="absolute top-2 right-28 bg-green-500 px-2 py-1 rounded-full">
+            <Text className="text-white text-xs font-bold">{cartQuantity}</Text>
+          </View>
+        )}
       </View>
 
       {/* Product Details */}
       <View className="mt-8">
-        <View className="flex flex-row justify-between mr-2  items-center ">
+        <View className="flex flex-row justify-between mr-2 items-center">
           <Text className="text-xl font-bold mb-2 mr-3" numberOfLines={2}>
             {product.title
               .split("")
@@ -71,15 +111,15 @@ const profile = () => {
               .join("")}
           </Text>
 
-          <Text className=" bg-red-500 text-sm font-semibold mb-2  border rounded-xl border-slate-300 p-2 text-white  ">
+          <Text className="bg-red-500 text-sm font-semibold mb-2 border rounded-xl border-slate-300 p-2 text-white">
             {(product.discount * 100).toFixed(0)} % Off
           </Text>
         </View>
 
-        <View className="flex-row items-center mt-2 ">
-          <View className="flex flex-row border rounded-xl border-slate-300 p-1 px-3 ">
+        <View className="flex-row items-center mt-2">
+          <View className="flex flex-row border rounded-xl border-slate-300 p-1 px-3">
             <Ionicons name="star" size={15} color="gold" />
-            <Text className="ml-1 text-yellow-500 text-sm font-bold ">
+            <Text className="ml-1 text-yellow-500 text-sm font-bold">
               {product.rating}
             </Text>
           </View>
@@ -108,7 +148,7 @@ const profile = () => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item) => item}
             renderItem={({ item }) => (
-              <TouchableOpacity onPress={() => setactive(item)}>
+              <TouchableOpacity onPress={() => setActive(item)}>
                 <View
                   className={`px-4 py-3 mt-3 mr-3 rounded-xl ${
                     active === item
@@ -146,17 +186,17 @@ const profile = () => {
             </Text>
           </View>
           <TouchableOpacity
-            className="bg-blue-500 w-[70%] py-5 rounded-xl"
-            onPress={() => router.push("/cart")}
+            className={`${
+              isProductInCart ? "bg-green-500" : "bg-blue-500"
+            } w-[70%] py-5 rounded-xl`}
+            onPress={handleAddToCart}
           >
             <Text className="text-white text-lg font-bold text-center">
-              Add to Cart
+              {isProductInCart ? `Added (${cartQuantity})` : "Add to Cart"}
             </Text>
           </TouchableOpacity>
         </View>
       </View>
-
-      {/* Add to Cart Button */}
     </View>
   );
 };

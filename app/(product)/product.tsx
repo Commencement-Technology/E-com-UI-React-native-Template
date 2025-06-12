@@ -12,10 +12,11 @@ import { Ionicons } from "@expo/vector-icons";
 import Productlist from "@/app/lib/productlist";
 import { Link, useRouter } from "expo-router";
 import items from "@/app/lib/data";
+import { useCart } from "@/context/CartContext";
 const home = () => {
   const [active, setactive] = useState("All");
   const router = useRouter();
-
+  const { state } = useCart(); 
   return (
     <ScrollView
       className="flex flex-1 bg-white "
@@ -34,9 +35,11 @@ const home = () => {
               </View>
 
               {/* Badge */}
-              <Text className="absolute -top-2 -right-1 text-center text-xs w-4 h-4 rounded-full bg-purple-500 text-white">
-                3
-              </Text>
+              {state.totalItems > 0 && (
+                <Text className="absolute -top-2 -right-1 text-center text-xs w-4 h-4 rounded-full bg-purple-500 text-white">
+                  {state.totalItems}
+                </Text>
+              )}
             </View>
           </TouchableOpacity>
         </View>

@@ -11,10 +11,20 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { router, useNavigation } from "expo-router";
 import { Checkbox } from "expo-checkbox";
+import { useCart } from "../../context/CartContext"; // Import your cart context
+
 const PaymentScreen = () => {
   const [selectedMethod, setSelectedMethod] = useState("card"); // Default method is "card"
   const navigation = useNavigation();
   const [isChecked, setIsChecked] = useState(false);
+  
+  // Get cart data
+  const { state } = useCart();
+  const { subtotal, totalDiscount, totalItems } = state;
+
+  // Calculate final amount (subtotal minus discount)
+  const finalAmount = subtotal - totalDiscount;
+
   return (
     <ScrollView className="flex-1 bg-white p-4">
       {/* Header */}
@@ -28,12 +38,37 @@ const PaymentScreen = () => {
         <Text className="text-lg font-semibold">Choose payment method</Text>
       </View>
       <View className="border-b border-gray-300 mb-4" />
+      
       {/* Payment Amount */}
       <View className="flex flex-row justify-between items-center mb-5">
         <Text className="text-xl font-bold text-gray-800">Payment Amount:</Text>
-        <Text className="text-xl font-bold text-gray-800">$99.99</Text>
+        <Text className="text-xl font-bold text-gray-800">
+          ${finalAmount.toFixed(2)}
+        </Text>
       </View>
+      
+      {/* Optional: Show breakdown if there's a discount */}
+      {totalDiscount > 0 && (
+        <View className="mb-4">
+          <View className="flex flex-row justify-between items-center">
+            <Text className="text-sm text-gray-600">Subtotal:</Text>
+            <Text className="text-sm text-gray-600">${subtotal.toFixed(2)}</Text>
+          </View>
+          <View className="flex flex-row justify-between items-center">
+            <Text className="text-sm text-green-600">Discount:</Text>
+            <Text className="text-sm text-green-600">-${totalDiscount.toFixed(2)}</Text>
+          </View>
+        </View>
+      )}
+      
+      {/* Show items count */}
+      <View className="flex flex-row justify-between items-center mb-4">
+        <Text className="text-sm text-gray-600">Total Items:</Text>
+        <Text className="text-sm text-gray-600">{totalItems}</Text>
+      </View>
+      
       <View className="border-b border-gray-300 mb-6" />
+      
       {/* Payment Methods */}
       <View className="flex flex-row items-center mb-6">
         <TouchableOpacity
@@ -104,6 +139,7 @@ const PaymentScreen = () => {
         </TouchableOpacity>
       </View>
       <View className="border-b border-gray-300 " />
+      
       {/* Card Payment Form */}
       {selectedMethod === "card" && (
         <View className="p-4  ">
@@ -202,11 +238,22 @@ const PaymentScreen = () => {
         </View>
       )}
       <View className="border-b border-gray-300 " />
+      
+      {/* Continue Button - Only show if cart has items */}
       <TouchableOpacity
-        className="bg-blue-500 p-4 rounded-lg flex flex-row justify-center items-center mt-5"
-        onPress={() => router.push("/paymentdone")}
+        className={`p-4 rounded-lg flex flex-row justify-center items-center mt-5 mb-10 ${
+          totalItems > 0 ? "bg-blue-500" : "bg-gray-400"
+        }`}
+        onPress={() => {
+          if (totalItems > 0) {
+            router.push("/paymentdone");
+          }
+        }}
+        disabled={totalItems === 0}
       >
-        <Text className="text-white font-medium">Continue</Text>
+        <Text className="text-white font-medium">
+          Continue (${finalAmount.toFixed(2)})
+        </Text>
         <Ionicons
           name="lock-closed-outline"
           size={20}
@@ -214,6 +261,13 @@ const PaymentScreen = () => {
           className="ml-2"
         />
       </TouchableOpacity>
+      
+      {/* Show message if cart is empty */}
+      {totalItems === 0 && (
+        <Text className="text-center text-gray-500 mt-2">
+          Your cart is empty. Add items to proceed with payment.
+        </Text>
+      )}
     </ScrollView>
   );
 };
