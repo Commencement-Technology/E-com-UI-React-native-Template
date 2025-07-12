@@ -3,6 +3,7 @@ import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { CartProvider } from "@/context/CartContext";
+import { FavoritesProvider } from "@/context/favoriteContext";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -25,6 +26,7 @@ export default function RootLayout() {
 
   return (
      <CartProvider>
+       <FavoritesProvider>
     <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="(home)" />
@@ -34,6 +36,7 @@ export default function RootLayout() {
       <Stack.Screen name="product/[id]" />
       
     </Stack>
+    </FavoritesProvider>
     </CartProvider>
   );
 }

@@ -6,6 +6,7 @@ import items from "../lib/data";
 import { useNavigation } from "@react-navigation/native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCart } from "../../context/CartContext"; // Import the cart context
+import { useFavorites } from "@/context/favoriteContext"; // Import the favorites context
 
 const profile = () => {
   const [active, setActive] = useState("All");
@@ -14,17 +15,27 @@ const profile = () => {
   const [isLiked, setIsLiked] = useState(false);
   const { id } = useLocalSearchParams();
   const product = items.find((item) => item.id.toString() === id);
-  const [isFavorite, setIsFavorite] = useState(false);
   
   // Use cart context
   const { addToCart, isInCart, getCartItemQuantity } = useCart();
-
-  const toggleFavorite = () => {
-    setIsFavorite((prev) => !prev);
-  };
+  
+  // Use favorites context
+  const { addToFavorites, removeFromFavorites, isFavorite } = useFavorites();
 
   const handleLikeToggle = () => {
     setIsLiked(!isLiked);
+  };
+
+  const handleFavoriteToggle = () => {
+    if (!product) return;
+    
+    if (isFavorite(product.id)) {
+      removeFromFavorites(product.id);
+      Alert.alert("Removed from Favorites", `${product.title} has been removed from your favorites!`);
+    } else {
+      addToFavorites(product);
+      Alert.alert("Added to Favorites", `${product.title} has been added to your favorites!`);
+    }
   };
 
   const handleAddToCart = () => {
@@ -41,6 +52,7 @@ const profile = () => {
         {
           text: "Continue Shopping",
           style: "cancel",
+          onPress: ()=>router.push("/home"),
         },
         {
           text: "View Cart",
@@ -60,6 +72,7 @@ const profile = () => {
 
   const isProductInCart = isInCart(product.id);
   const cartQuantity = getCartItemQuantity(product.id);
+  const isProductFavorite = isFavorite(product.id);
 
   return (
     <View className="flex flex-1 bg-white rounded-lg shadow-lg p-4">
@@ -78,22 +91,24 @@ const profile = () => {
           <Ionicons name="arrow-back-outline" size={20} color="black" />
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={toggleFavorite}
+          onPress={handleFavoriteToggle}
           className="absolute top-2 right-14 bg-text-gray-100 p-2 rounded-full shadow"
         >
           <Ionicons
-            name={isFavorite ? "heart" : "heart-outline"}
+            name={isProductFavorite ? "heart" : "heart-outline"}
             size={20}
-            color={isFavorite ? "#FF0000" : "black"}
+            color={isProductFavorite ? "#FF0000" : "black"}
           />
         </TouchableOpacity>
         <TouchableOpacity className="absolute top-2 right-2 bg-text-gray-100 p-2 rounded-full shadow">
           <Ionicons name="share-outline" size={20} color="black" />
         </TouchableOpacity>
-
+         <View className="absolute top-2 right-28 w-9 h-9 border-slate-400 flex items-center justify-center rounded-full shadow">
+                <Ionicons name="cart-outline" size={22} color="black" />
+              </View>
         {/* Cart indicator badge */}
         {isProductInCart && (
-          <View className="absolute top-2 right-28 bg-green-500 px-2 py-1 rounded-full">
+          <View className="absolute top-0 right-28 bg-green-500 px-2 py-1 rounded-full shadow">
             <Text className="text-white text-xs font-bold">{cartQuantity}</Text>
           </View>
         )}

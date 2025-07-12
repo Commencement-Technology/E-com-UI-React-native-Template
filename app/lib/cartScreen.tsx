@@ -138,7 +138,7 @@ const cartScreen = () => {
           <View className="flex-row justify-between">
             <Text className="text-gray-600">Discount:</Text>
             <Text className="text-green-600 font-semibold">
-              -${totalDiscount.toFixed(2)}
+              ${totalDiscount.toFixed(2)}
             </Text>
           </View>
           <View className="h-[1px] bg-gray-300 my-2" />

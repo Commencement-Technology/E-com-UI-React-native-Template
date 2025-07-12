@@ -1,31 +1,55 @@
 import { Ionicons } from "@expo/vector-icons";
-
-import React, { useState } from "react";
+import React from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
+import { useFavorites } from "@/context/favoriteContext";
 
 interface ProductlistProps {
   title: string;
   rating: string;
-
   price: number;
   originalPrice: number;
   image: any;
-  id: string; // You can be more specific with the type of the image if needed
+  id: string;
+  description?: string;
+  category?: string;
+  variant?: string[];
+  discount?: number;
 }
 
 const Productlist: React.FC<ProductlistProps> = ({
   title,
   rating,
-
   price,
   originalPrice,
   image,
   id,
+  description = "",
+  category = "",
+  variant = [],
+  discount = 0,
 }) => {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const { isFavorite, addToFavorites, removeFromFavorites } = useFavorites();
+  const isItemFavorite = isFavorite(id);
 
   const toggleFavorite = () => {
-    setIsFavorite((prev) => !prev);
+    if (isItemFavorite) {
+      removeFromFavorites(id);
+    } else {
+      // Create the complete item object to add to favorites
+      const itemToAdd = {
+        id,
+        title,
+        price,
+        originalPrice,
+        image,
+        description,
+        rating: parseFloat(rating), // Convert string to number
+        category,
+        variant,
+        discount,
+      };
+      addToFavorites(itemToAdd);
+    }
   };
 
   // Calculate discount percentage
@@ -45,13 +69,12 @@ const Productlist: React.FC<ProductlistProps> = ({
           />
           <TouchableOpacity
             onPress={toggleFavorite}
-            className="absolute -top-2 right-0 w-8 h-8  items-center justify-center"
+            className="absolute -top-2 right-0 w-8 h-8 items-center justify-center"
           >
             <Ionicons
-              name="heart"
+              name={isItemFavorite ? "heart" : "heart-outline"}
               size={20}
-              color={isFavorite ? "#FF0000" : "#C5C5C5"}
-              fill={isFavorite ? "#FF0000" : "none"}
+              color={isItemFavorite ? "#FF0000" : "#C5C5C5"}
             />
           </TouchableOpacity>
         </View>
@@ -71,29 +94,25 @@ const Productlist: React.FC<ProductlistProps> = ({
             {/* Rating Section */}
             <View className="flex flex-row items-center">
               <Ionicons name="star" size={15} color="#FF9529" />
-              {/* Filled yellow star */}
               <Text className="text-gray-600 ml-1">{rating}</Text>
-              {/* Added margin for spacing */}
             </View>
           </View>
 
           {/* Price Section */}
-          <View className="mt-2 flex flex-row pr-3  items-center ">
+          <View className="mt-2 flex flex-row pr-3 items-center">
             {/* Discounted Price */}
             <Text className="text-sm font-bold text-gray-900 pr-2">
               ${price}
             </Text>
             {/* Original Price */}
             <Text className="text-xs text-gray-500 line-through pr-2">
-              $ {originalPrice}
+              ${originalPrice}
             </Text>
             {/* Discount Percentage */}
             <Text className="text-xs text-orange-500">
               ({discountPercentage}% OFF)
             </Text>
           </View>
-
-          {/* Reminders */}
         </View>
       </View>
     </View>
